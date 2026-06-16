@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dark-theme">
+    <div class="bg-glow"></div>
+    <div class="bg-glow-secondary"></div>
+
+    <div class="app-container">
+        <!-- Sidebar or Top Bar -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i data-lucide="database" class="icon-pulse"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery</h1>
+                    <span>Release Hub</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="https://docs.cloud.google.com/feeds/bigquery-release-notes.xml" target="_blank" class="btn btn-outline" title="View XML Feed">
+                    <i data-lucide="rss"></i>
+                    <span>XML Feed</span>
+                </a>
+                <button id="theme-toggle" class="btn btn-icon" title="Toggle Theme">
+                    <i data-lucide="sun" id="sun-icon"></i>
+                    <i data-lucide="moon" id="moon-icon" style="display: none;"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Layout -->
+        <main class="dashboard-content">
+            <!-- Stats Bar -->
+            <section class="stats-section">
+                <div class="stat-card card-glass animate-fade-in" style="--delay: 100ms;">
+                    <div class="stat-icon feature-glow">
+                        <i data-lucide="sparkles"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Features</span>
+                        <h3 id="stat-features">0</h3>
+                    </div>
+                </div>
+                <div class="stat-card card-glass animate-fade-in" style="--delay: 200ms;">
+                    <div class="stat-icon change-glow">
+                        <i data-lucide="git-commit"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Changes</span>
+                        <h3 id="stat-changes">0</h3>
+                    </div>
+                </div>
+                <div class="stat-card card-glass animate-fade-in" style="--delay: 300ms;">
+                    <div class="stat-icon issue-glow">
+                        <i data-lucide="alert-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Issues</span>
+                        <h3 id="stat-issues">0</h3>
+                    </div>
+                </div>
+                <div class="stat-card card-glass animate-fade-in" style="--delay: 400ms;">
+                    <div class="stat-icon info-glow">
+                        <i data-lucide="refresh-cw"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Last Updated</span>
+                        <h3 id="stat-last-updated">-</h3>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Control Bar (Filters & Search) -->
+            <section class="control-panel card-glass animate-fade-in" style="--delay: 150ms;">
+                <div class="search-wrapper">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search release notes by keywords (e.g. Gemini, SQL, IAM)..." autocomplete="off">
+                    <button id="clear-search" class="clear-btn" style="display: none;">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                
+                <div class="filters-wrapper">
+                    <div class="filter-chips" id="filter-chips">
+                        <button class="chip active" data-filter="all">All Updates</button>
+                        <button class="chip" data-filter="Feature"><span class="dot feat"></span>Features</button>
+                        <button class="chip" data-filter="Change"><span class="dot chg"></span>Changes</button>
+                        <button class="chip" data-filter="Issue"><span class="dot iss"></span>Issues</button>
+                        <button class="chip" data-filter="Deprecation"><span class="dot dep"></span>Deprecations</button>
+                    </div>
+                    
+                    <div class="sort-select-wrapper">
+                        <i data-lucide="arrow-up-down" class="sort-icon"></i>
+                        <select id="sort-select">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Feed Section -->
+            <section class="feed-section">
+                <!-- Loading State -->
+                <div id="loading-state" class="feed-state-wrapper">
+                    <div class="shimmer-loader">
+                        <div class="shimmer-card"></div>
+                        <div class="shimmer-card"></div>
+                        <div class="shimmer-card"></div>
+                    </div>
+                </div>
+
+                <!-- Error State -->
+                <div id="error-state" class="feed-state-wrapper card-glass" style="display: none;">
+                    <div class="error-content">
+                        <i data-lucide="wifi-off" class="error-icon"></i>
+                        <h2>Failed to Load Release Notes</h2>
+                        <p id="error-message">Something went wrong while fetching the feed from BigQuery. Please try again later.</p>
+                        <button id="retry-btn" class="btn btn-primary">
+                            <i data-lucide="refresh-cw"></i>
+                            <span>Retry Fetching</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="feed-state-wrapper card-glass" style="display: none;">
+                    <div class="empty-content">
+                        <i data-lucide="inbox" class="empty-icon"></i>
+                        <h2>No Release Notes Found</h2>
+                        <p>No results match your search and filter criteria. Try expanding your search terms.</p>
+                        <button id="reset-filters-btn" class="btn btn-outline">Reset Filters</button>
+                    </div>
+                </div>
+
+                <!-- Notes List -->
+                <div id="notes-container" class="notes-timeline" style="display: none;">
+                    <!-- Dynamically populated via JS -->
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>BigQuery Release Notes Dashboard &bull; Powered by Flask & Vanilla JS</p>
+            <p class="source-ref">Source feed: <a href="https://docs.cloud.google.com/feeds/bigquery-release-notes.xml" target="_blank">Google Cloud</a></p>
+        </footer>
+    </div>
+
+    <!-- Main JavaScript -->
+    <script src="js/app.js"></script>
+</body>
+</html>
